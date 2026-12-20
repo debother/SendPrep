@@ -2,7 +2,9 @@
 
 > **Paste the mess. Prep the send.**
 
-SendPrep turns messy copied email recipients and email headers into a clean, deduplicated, reviewed recipient list ready to paste into Outlook, Gmail, Apple Mail, or another email client.
+**[Use SendPrep online](https://sendprep.debother.com/)** — a browser tool by [debother.](https://debother.com/)
+
+Paste a messy list of email addresses or email headers, remove duplicates, review uncertain entries, and copy a clean recipient list into your email client.
 
 ---
 
@@ -76,7 +78,7 @@ npm run build
 
 Running `npm run build` compiles the application into static client assets located in the `dist/` directory.
 
-The `dist/` directory contains standard static files (`index.html`, JavaScript chunks, CSS) suitable for direct deployment to any static web host, CDN, or static file server (such as Cloudflare Pages, GitHub Pages, Netlify, Vercel, AWS S3, or Nginx).
+The live tool is deployed to GitHub Pages by GitHub Actions on pushes to `main`. The deployment depends on a successful test and build job. The `dist/` directory contains the static client assets.
 
 *(Note: `npm run preview` is a local testing utility and should not be used as a production server).*
 
