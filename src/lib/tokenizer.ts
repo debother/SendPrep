@@ -5,6 +5,16 @@ export interface RawToken {
 }
 
 /**
+ * A single quote only opens a quoted string at the start of a segment and when it
+ * is closed on the same line before a delimiter, "<", "(" or the line end.
+ * Otherwise it is an apostrophe, as in O'Brien or 's-Hertogenbosch.
+ */
+function opensSingleQuotedString(input: string, index: number, tokenStart: number): boolean {
+  if (input.slice(tokenStart, index).trim() !== '') return false;
+  return /^[^'\r\n]*'[ \t]*(?:[<(,;\t\r\n]|$)/.test(input.slice(index + 1));
+}
+
+/**
  * Tokenizes raw text into candidate segments while respecting:
  * - Quoted strings (e.g. "Doe, John")
  * - Angle brackets (e.g. <max@example.com>)
@@ -26,8 +36,10 @@ export function tokenizeInput(input: string): RawToken[] {
     // Handle quotes
     if ((char === '"' || char === "'") && !inAngleBrackets) {
       if (!inQuotes) {
-        inQuotes = true;
-        quoteChar = char;
+        if (char === '"' || opensSingleQuotedString(input, i, tokenStart)) {
+          inQuotes = true;
+          quoteChar = char;
+        }
       } else if (char === quoteChar) {
         inQuotes = false;
         quoteChar = '';
