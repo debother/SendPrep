@@ -43,7 +43,7 @@ export const App: React.FC = () => {
             <p className="text-xs sm:text-sm text-stone-600 max-w-lg mx-auto leading-relaxed">
               Clean up messy email recipient lists. Remove duplicates, review uncertain entries, and copy the result.
             </p>
-            <div className="pt-2 flex items-center justify-center gap-2 text-xs font-mono text-stone-400 select-none">
+            <div className="pt-2 flex items-center justify-center gap-2 text-xs font-mono text-stone-600 select-none">
               <span>Paste</span>
               <span>→</span>
               <span>Review</span>
