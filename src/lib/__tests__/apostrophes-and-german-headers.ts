@@ -140,4 +140,31 @@ describe('Metadata headers are not recipients', () => {
     }
     assert.deepEqual(ready(input), [['', 'max@example.com'], ['', 'ole@example.com']]);
   });
+
+  it('keeps indented continuation lines with the metadata header', () => {
+    for (const nl of ['\r\n', '\n']) {
+      const input = `Subject: Question${nl} max@example.com${nl}To: eva@example.com`;
+      assert.deepEqual(ready(input), [['', 'eva@example.com']]);
+      assert.deepEqual(review(input), [`Subject: Question${nl} max@example.com`]);
+    }
+  });
+
+  it('follows several continuation lines, tabs and a lone label', () => {
+    for (const subject of [
+      'Betreff: Frage\n\ta@example.com; b@example.com\n  "c@example.com',
+      'Betreff:\n max@example.com\n eva@example.com',
+      'Subject: Re\n To: max@example.com',
+    ]) {
+      const input = `${subject}\nAn: ole@example.com`;
+      assert.deepEqual(ready(input), [['', 'ole@example.com']], input);
+      assert.deepEqual(review(input), [subject]);
+    }
+  });
+
+  it('ends at a blank line and at a line that is not indented deeper', () => {
+    assert.deepEqual(ready('Subject: Hi\n\n max@example.com'), [['', 'max@example.com']]);
+    assert.deepEqual(ready('Subject: Hi\n   \n max@example.com'), [['', 'max@example.com']]);
+    assert.deepEqual(ready('  Subject: Hi\n  To: max@example.com'), [['', 'max@example.com']]);
+    assert.deepEqual(ready('Subject: Hi\nmax@example.com'), [['', 'max@example.com']]);
+  });
 });

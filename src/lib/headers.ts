@@ -18,8 +18,29 @@ const METADATA_LINE_REGEX = new RegExp(
   'iy'
 );
 
-/** Returns the end of the metadata header starting at index, or -1 if there is none. */
+/** Width of the whitespace a line starts with. A tab counts as eight. */
+const indentWidth = (whitespace: string) => whitespace.replace(/\t/g, ' '.repeat(8)).length;
+
+const NEXT_LINE_REGEX = /\r?\n([ \t]*)\S[^\r\n]*/y;
+
+/**
+ * Returns the end of the metadata header starting at index, or -1 if there is none.
+ *
+ * Mail headers wrap long values onto indented lines. A line that is indented deeper than
+ * the header's own line therefore still belongs to the header, whatever it contains.
+ */
 export function metadataHeaderEnd(input: string, index: number): number {
   METADATA_LINE_REGEX.lastIndex = index;
-  return METADATA_LINE_REGEX.test(input) ? METADATA_LINE_REGEX.lastIndex : -1;
+  if (!METADATA_LINE_REGEX.test(input)) return -1;
+  let end = METADATA_LINE_REGEX.lastIndex;
+
+  const lineStart = Math.max(input.lastIndexOf('\n', index - 1), input.lastIndexOf('\r', index - 1)) + 1;
+  const headerIndent = indentWidth(index === 0 ? '' : /^[ \t]*/.exec(input.slice(lineStart, index))![0]);
+
+  for (;;) {
+    NEXT_LINE_REGEX.lastIndex = end;
+    const next = NEXT_LINE_REGEX.exec(input);
+    if (!next || indentWidth(next[1]) <= headerIndent) return end;
+    end = NEXT_LINE_REGEX.lastIndex;
+  }
 }
