@@ -1,8 +1,6 @@
+import { METADATA_HEADER_REGEX, RECIPIENT_HEADER_REGEX } from './headers';
 import { tokenizeInput } from './tokenizer';
 import type { CleanRecipient, ParseResult, ReviewItem, ReviewReason } from '../types/parser';
-
-// Common email headers to strip or identify
-const HEADER_PREFIX_REGEX = /^(To|Cc|Bcc|From|Sent|Subject|Reply-To|Organizer|Required|Optional|Invited|Attendees)\s*:\s*/i;
 
 interface ExtractedCandidate {
   email?: string;
@@ -59,6 +57,10 @@ export function isLikelyEmail(str: string): boolean {
   if (!localPart || !domainPart) return false;
   // Domain must not start or end with dot or hyphen
   if (domainPart.startsWith('.') || domainPart.endsWith('.') || domainPart.startsWith('-') || domainPart.endsWith('-')) {
+    return false;
+  }
+  // Quote marks around an address are not part of it and never valid in a domain
+  if (/["']/.test(domainPart)) {
     return false;
   }
   // Domain must not contain consecutive dots (e.g. gmx..de is structurally malformed)
@@ -180,14 +182,29 @@ function parseMailtoUri(mailtoStr: string): ExtractedCandidate {
 export function parseTokenSegment(tokenText: string): ExtractedCandidate {
   let text = tokenText.trim();
 
+  // An address in a subject or date line is not a recipient, so the line goes to review as is
+  if (METADATA_HEADER_REGEX.test(text)) {
+    return {
+      errorReason: 'unparsed_text',
+      errorDescription: 'Subject or date line, not a recipient',
+    };
+  }
+
   // Strip leading headers like "To:", "Cc:", "Bcc:"
-  const headerMatch = text.match(HEADER_PREFIX_REGEX);
+  const headerMatch = text.match(RECIPIENT_HEADER_REGEX);
   if (headerMatch) {
     text = text.slice(headerMatch[0].length).trim();
   }
 
   if (!text) {
     return {};
+  }
+
+  // Outlook copies bare addresses as 'max@example.com'. The matching outer quotes are
+  // delimiters, so the address inside is taken over unchanged.
+  const quotedAddress = text.match(/^(["'])([^"']+)\1$/);
+  if (quotedAddress && isLikelyEmail(quotedAddress[2])) {
+    return { email: quotedAddress[2] };
   }
 
   // Check for mailto:
@@ -438,7 +455,7 @@ export function parseRecipients(input: string): ParseResult {
     const token = tokens[i];
     const text = token.text;
 
-    if (/^(To|Cc|Bcc|From|Sent|Subject|Reply-To)\s*:?$/i.test(text)) {
+    if (/^(?:(?:To|Cc|Bcc|From|Sent|Subject|Reply-To)\s*:?|(?:An|Von|Gesendet|Betreff|Date|Datum|Antwort an|Erforderlich)\s*:)$/i.test(text)) {
       continue;
     }
 
