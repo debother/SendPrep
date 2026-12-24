@@ -44,7 +44,7 @@ export const InputArea: React.FC<InputAreaProps> = ({
 
         {/* Samples & Clear */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-xs font-medium text-stone-400 mr-0.5">
+          <span className="text-xs font-medium text-stone-600 mr-0.5">
             Sample:
           </span>
           <button
@@ -91,11 +91,11 @@ export const InputArea: React.FC<InputAreaProps> = ({
 john@example.com;
 Jane Doe <JANE@example.com>`}
         rows={6}
-        className="w-full p-3.5 bg-stone-50/60 border border-stone-200 rounded-lg font-mono text-xs sm:text-sm text-stone-900 placeholder:text-stone-400 focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-stone-900 transition-colors resize-y leading-relaxed"
+        className="w-full p-3.5 bg-stone-50/60 border border-stone-200 rounded-lg font-mono text-xs sm:text-sm text-stone-900 placeholder:text-stone-500 focus:bg-white focus:outline-hidden focus:ring-1 focus:ring-stone-900 transition-colors resize-y leading-relaxed"
         autoFocus
       />
 
-      <div className="flex items-center justify-between text-xs text-stone-400 pt-0.5">
+      <div className="flex items-center justify-between text-xs text-stone-600 pt-0.5">
         <span>Nothing uncertain is silently discarded. Email addresses are never corrected or rewritten. If something looks wrong, SendPrep sends it to Review instead.</span>
         <span>{value.length} characters</span>
       </div>

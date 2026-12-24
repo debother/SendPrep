@@ -121,13 +121,13 @@ export const OutputControls: React.FC<OutputControlsProps> = ({
           disabled={recipientCount === 0}
           className={`w-full py-3.5 px-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#171717] ${
             recipientCount > 0
-              ? 'bg-[#FF6B4A] hover:bg-[#ea5533] active:translate-y-px text-white shadow-xs cursor-pointer'
+              ? 'bg-[#FF6B4A] hover:bg-[#ff8266] active:translate-y-px text-stone-900 shadow-xs cursor-pointer'
               : 'bg-stone-100 text-stone-400 border border-stone-200 cursor-not-allowed'
           }`}
         >
           {justCopied ? (
             <>
-              <Check className="w-4 h-4 text-emerald-400" />
+              <Check className="w-4 h-4" />
               <span>Copied {recipientCount} Recipients to Clipboard</span>
             </>
           ) : (

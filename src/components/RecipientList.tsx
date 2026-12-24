@@ -104,7 +104,7 @@ export const RecipientList: React.FC<RecipientListProps> = ({
                   />
                   <button
                     type="submit"
-                    className="p-1 rounded bg-[#FF6B4A] text-white hover:bg-[#ea5533]"
+                    className="p-1 rounded bg-[#FF6B4A] text-stone-900 hover:bg-[#ff8266]"
                     title="Save"
                   >
                     <Check className="w-3.5 h-3.5" />
@@ -155,7 +155,7 @@ export const RecipientList: React.FC<RecipientListProps> = ({
                       <button
                         type="button"
                         onClick={() => startEdit(recipient)}
-                        className="p-1 text-stone-400 hover:text-stone-700 rounded hover:bg-stone-100 transition-colors"
+                        className="p-1 text-stone-500 hover:text-stone-700 rounded hover:bg-stone-100 transition-colors"
                         title="Edit recipient"
                         aria-label="Edit recipient"
                       >
@@ -164,7 +164,7 @@ export const RecipientList: React.FC<RecipientListProps> = ({
                       <button
                         type="button"
                         onClick={() => onDeleteRecipient(recipient.id)}
-                        className="p-1 text-stone-400 hover:text-red-600 rounded hover:bg-red-50 transition-colors"
+                        className="p-1 text-stone-500 hover:text-red-600 rounded hover:bg-red-50 transition-colors"
                         title="Delete recipient"
                         aria-label="Delete recipient"
                       >
