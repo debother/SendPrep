@@ -1,8 +1,6 @@
+import { METADATA_HEADER_REGEX, RECIPIENT_HEADER_REGEX } from './headers';
 import { tokenizeInput } from './tokenizer';
 import type { CleanRecipient, ParseResult, ReviewItem, ReviewReason } from '../types/parser';
-
-// Common email headers to strip or identify
-const HEADER_PREFIX_REGEX = /^(To|Cc|Bcc|From|Sent|Subject|Reply-To|Organizer|Required|Optional|Invited|Attendees|An|Von|Gesendet|Betreff|Antwort an|Erforderlich)\s*:\s*/i;
 
 interface ExtractedCandidate {
   email?: string;
@@ -184,8 +182,16 @@ function parseMailtoUri(mailtoStr: string): ExtractedCandidate {
 export function parseTokenSegment(tokenText: string): ExtractedCandidate {
   let text = tokenText.trim();
 
+  // An address in a subject or date line is not a recipient, so the line goes to review as is
+  if (METADATA_HEADER_REGEX.test(text)) {
+    return {
+      errorReason: 'unparsed_text',
+      errorDescription: 'Subject or date line, not a recipient',
+    };
+  }
+
   // Strip leading headers like "To:", "Cc:", "Bcc:"
-  const headerMatch = text.match(HEADER_PREFIX_REGEX);
+  const headerMatch = text.match(RECIPIENT_HEADER_REGEX);
   if (headerMatch) {
     text = text.slice(headerMatch[0].length).trim();
   }
@@ -449,7 +455,7 @@ export function parseRecipients(input: string): ParseResult {
     const token = tokens[i];
     const text = token.text;
 
-    if (/^(?:(?:To|Cc|Bcc|From|Sent|Subject|Reply-To)\s*:?|(?:An|Von|Gesendet|Betreff|Antwort an|Erforderlich)\s*:)$/i.test(text)) {
+    if (/^(?:(?:To|Cc|Bcc|From|Sent|Subject|Reply-To)\s*:?|(?:An|Von|Gesendet|Betreff|Date|Datum|Antwort an|Erforderlich)\s*:)$/i.test(text)) {
       continue;
     }
 

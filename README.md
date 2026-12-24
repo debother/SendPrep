@@ -13,6 +13,7 @@ Paste messy recipient text from Outlook, Gmail, spreadsheets, email headers, or 
 SendPrep:
 
 - **Parses recipient structures**: Handles `Name <email@example.com>`, `"Last, First" <email@example.com>`, `email@example.com (Display Name)`, spreadsheet tabs, `mailto:` query parameters (`to`, `cc`, `bcc`), and plain email addresses.
+- **Separates people from metadata in copied headers**: Reads `To`, `Cc`, `From` and their German Outlook labels as recipients. `Subject`, `Sent` and `Date` lines go to **Needs Review** unchanged, even when they contain an address.
 - **Merges duplicate email identities conservatively**: Collapses case-insensitive duplicate email addresses while preserving original display casing and tracking merged occurrences.
 - **Preserves display names**: Retains associated display names without truncation, corruption, or unintended mutation.
 - **Surfaces ambiguous fragments for review**: Highlights syntax issues, unclosed brackets, and conflicting display names for explicit user resolution.

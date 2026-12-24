@@ -71,3 +71,73 @@ describe('German Outlook headers', () => {
     assert.equal(parseRecipients('Von').reviewItems.length, 1);
   });
 });
+
+describe('Quoted names after a header', () => {
+  it('keeps the comma inside a quoted name after a header label', () => {
+    for (const label of ['An', 'To', 'Cc', 'Von', 'Antwort an']) {
+      const input = `${label}: 'Doe, Jane' <jane@example.com>; 'Roe, Max' <max@example.com>`;
+      assert.deepEqual(ready(input), [
+        ['Doe, Jane', 'jane@example.com'],
+        ['Roe, Max', 'max@example.com'],
+      ]);
+      assert.equal(parseRecipients(input).reviewItems.length, 0);
+    }
+  });
+
+  it('keeps an apostrophe inside a quoted name', () => {
+    for (const label of ['', 'An: ']) {
+      const input = `${label}'O'Brien, Sean' <sean@example.com>; max@example.com`;
+      assert.deepEqual(ready(input), [
+        ["O'Brien, Sean", 'sean@example.com'],
+        ['', 'max@example.com'],
+      ]);
+      assert.equal(parseRecipients(input).reviewItems.length, 0);
+    }
+  });
+});
+
+describe('Metadata headers are not recipients', () => {
+  const review = (input: string) => parseRecipients(input).reviewItems.map(r => r.originalText);
+
+  it('never takes an address from a subject or date line', () => {
+    for (const label of ['Betreff', 'Subject', 'Gesendet', 'Sent', 'Datum', 'Date', 'BETREFF', 'Subject ']) {
+      for (const value of [' max@example.com', 'max@example.com', '\tMax <max@example.com>', ' a@example.com; b@example.com']) {
+        const input = `${label}:${value}`;
+        assert.deepEqual(ready(input), [], input);
+        assert.deepEqual(review(input), [input]);
+      }
+    }
+  });
+
+  it('offers no address to add and keeps the original text', () => {
+    const [item] = parseRecipients('Betreff: Frage an max@example.com, bitte').reviewItems;
+    assert.equal(item.originalText, 'Betreff: Frage an max@example.com, bitte');
+    assert.equal(item.suggestedEmail, undefined);
+  });
+
+  it('does not let a quote in the subject swallow the next lines', () => {
+    const input = 'Betreff: Angebot "Sommer\nAn: max@example.com; eva@example.com';
+    assert.deepEqual(ready(input), [['', 'max@example.com'], ['', 'eva@example.com']]);
+    assert.deepEqual(review(input), ['Betreff: Angebot "Sommer']);
+  });
+
+  it('recognises a metadata header after a delimiter', () => {
+    const input = 'An: max@example.com; Betreff: eva@example.com';
+    assert.deepEqual(ready(input), [['', 'max@example.com']]);
+    assert.deepEqual(review(input), ['Betreff: eva@example.com']);
+  });
+
+  it('treats the line after a lone subject label as its value', () => {
+    assert.deepEqual(ready('Betreff:\nmax@example.com\nAn:\neva@example.com'), [['', 'eva@example.com']]);
+    assert.deepEqual(ready('Betreff:\nAn: max@example.com'), [['', 'max@example.com']]);
+    assert.deepEqual(ready('Betreff:\r\n\r\nmax@example.com'), [['', 'max@example.com']]);
+  });
+
+  it('reports the exact source range', () => {
+    const input = 'An: max@example.com\r\n  Betreff: eva@example.com  \r\nCc: ole@example.com';
+    for (const item of parseRecipients(input).reviewItems) {
+      assert.equal(input.slice(...item.sourceRange), item.originalText);
+    }
+    assert.deepEqual(ready(input), [['', 'max@example.com'], ['', 'ole@example.com']]);
+  });
+});
